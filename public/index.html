@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRAHISON</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- =============================================================
+       ÉCRAN 1 : ACCUEIL
+       ============================================================= -->
+  <section id="screen-home" class="screen active">
+    <div class="card home-card">
+      <h1 class="logo">TRAHISON</h1>
+      <p class="tagline">Accomplissez vos tâches… ou trahissez vos amis.</p>
+
+      <label class="field">
+        <span>Votre pseudo</span>
+        <input id="input-name" maxlength="16" placeholder="Ex : Aïcha" autocomplete="off">
+      </label>
+
+      <button id="btn-create" class="btn primary big">Créer une salle</button>
+
+      <div class="divider"><span>ou</span></div>
+
+      <div class="join-row">
+        <input id="input-code" placeholder="TRH-1234" maxlength="8" autocomplete="off">
+        <button id="btn-join" class="btn">Rejoindre une salle</button>
+      </div>
+
+      <p id="home-error" class="error" role="alert"></p>
+
+      <details class="howto">
+        <summary>Comment jouer ?</summary>
+        <ul>
+          <li><b>Innocents</b> : accomplissez vos tâches et démasquez les tueurs.</li>
+          <li><b>Tueurs</b> : éliminez les innocents sans vous faire repérer.</li>
+          <li>Un corps découvert ? Signalez-le : une réunion commence, on discute puis on vote.</li>
+          <li>Déplacement : <kbd>Z Q S D</kbd>, <kbd>W A S D</kbd> ou les flèches.</li>
+          <li>Actions : <kbd>E</kbd> utiliser, <kbd>R</kbd> signaler, <kbd>T</kbd> tuer, <kbd>U</kbd> urgence.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       ÉCRAN 2 : LOBBY (salle d'attente)
+       ============================================================= -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby-layout">
+      <div class="card">
+        <div class="room-code-box">
+          <span class="muted">Code de la salle</span>
+          <strong id="lobby-code" class="room-code">TRH-0000</strong>
+          <button id="btn-copy-link" class="btn small">Copier le lien d'invitation</button>
+        </div>
+
+        <h2>Joueurs <span id="lobby-count" class="muted"></span></h2>
+        <ul id="lobby-players" class="player-list"></ul>
+
+        <div class="lobby-actions">
+          <button id="btn-ready" class="btn">Je suis prêt</button>
+          <button id="btn-start" class="btn primary">Lancer la partie</button>
+          <button id="btn-leave" class="btn ghost">Quitter</button>
+        </div>
+        <p id="lobby-hint" class="muted"></p>
+        <p id="lobby-error" class="error" role="alert"></p>
+      </div>
+
+      <div class="card">
+        <h2>Paramètres de la partie</h2>
+        <p id="settings-note" class="muted"></p>
+        <form id="settings-form" class="settings-grid" onsubmit="return false">
+          <label>Nombre de joueurs max
+            <input type="number" name="maxPlayers" min="4" max="15">
+          </label>
+          <label>Nombre de tueurs
+            <select name="killers">
+              <option value="auto">Automatique</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </label>
+          <label>Durée de la partie (min)
+            <input type="number" name="durationMin" min="3" max="30">
+          </label>
+          <label>Difficulté des tâches
+            <select name="difficulty">
+              <option value="facile">Facile</option>
+              <option value="normal">Normal</option>
+              <option value="difficile">Difficile</option>
+            </select>
+          </label>
+          <label>Temps de discussion (s)
+            <input type="number" name="discussionSec" min="0" max="180" step="5">
+          </label>
+          <label>Temps de vote (s)
+            <input type="number" name="voteSec" min="10" max="120" step="5">
+          </label>
+          <label>Délai entre éliminations (s)
+            <input type="number" name="killCooldownSec" min="10" max="60" step="5">
+          </label>
+          <label>Réunions d'urgence / joueur
+            <input type="number" name="emergencyPerPlayer" min="0" max="3">
+          </label>
+          <label class="check">
+            <input type="checkbox" name="revealRoleOnEject">
+            Révéler le rôle des joueurs éjectés
+          </label>
+        </form>
+        <p id="killers-preview" class="muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       ÉCRAN 3 : ATTRIBUTION DU RÔLE
+       ============================================================= -->
+  <section id="screen-role" class="screen">
+    <div class="role-reveal">
+      <p class="muted">Vous êtes…</p>
+      <h1 id="role-title"></h1>
+      <p id="role-desc"></p>
+      <p id="role-team"></p>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       ÉCRAN 4 : LE JEU
+       ============================================================= -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Haut : progression + chrono + rôle -->
+    <div class="hud-top">
+      <div class="progress-wrap">
+        <span>Tâches</span>
+        <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
+        <span id="progress-text">0 %</span>
+      </div>
+      <div id="hud-timer" class="hud-timer">10:00</div>
+      <div id="hud-role" class="role-badge"></div>
+    </div>
+
+    <!-- Gauche : liste des tâches -->
+    <div class="hud-tasks">
+      <h3 id="task-list-title">Vos tâches</h3>
+      <ul id="task-list"></ul>
+      <p id="hud-room" class="muted"></p>
+    </div>
+
+    <div id="hud-status" class="hud-status hidden"></div>
+
+    <!-- Bas droite : boutons d'action -->
+    <div class="hud-actions">
+      <button id="btn-use" class="action" disabled>Utiliser <kbd>E</kbd></button>
+      <button id="btn-report" class="action danger" disabled>Signaler <kbd>R</kbd></button>
+      <button id="btn-emergency" class="action warn" disabled>Réunion <kbd>U</kbd></button>
+      <button id="btn-kill" class="action kill hidden" disabled>Tuer <kbd>T</kbd></button>
+    </div>
+
+    <!-- Fenêtre des mini-jeux (tâches) -->
+    <div id="task-modal" class="modal hidden">
+      <div class="modal-card">
+        <h2 id="task-title"></h2>
+        <div id="task-body"></div>
+        <button id="task-close" class="btn ghost">Fermer (Échap)</button>
+      </div>
+    </div>
+
+    <!-- Réunion : discussion + vote -->
+    <div id="meeting" class="overlay hidden">
+      <div class="meeting-card">
+        <header class="meeting-header">
+          <div>
+            <h2 id="meeting-title">Réunion</h2>
+            <p id="meeting-subtitle" class="muted"></p>
+          </div>
+          <div class="meeting-timer">
+            <span id="meeting-stage">Discussion</span>
+            <strong id="meeting-time">60</strong>
+          </div>
+        </header>
+        <div class="meeting-body">
+          <div class="meeting-players">
+            <ul id="meeting-players"></ul>
+            <button id="btn-skip" class="btn">Vote blanc (passer)</button>
+            <div id="meeting-result" class="meeting-result hidden"></div>
+          </div>
+          <div class="meeting-chat">
+            <ul id="chat-log"></ul>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-input" maxlength="200" placeholder="Accuser, se défendre, donner sa position…" autocomplete="off">
+              <button class="btn primary">Envoyer</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       ÉCRAN 5 : FIN DE PARTIE (victoire / défaite)
+       ============================================================= -->
+  <section id="screen-end" class="screen">
+    <div class="card end-card">
+      <h1 id="end-title"></h1>
+      <p id="end-reason"></p>
+      <h3>Les rôles étaient :</h3>
+      <ul id="end-roles" class="player-list"></ul>
+      <div class="lobby-actions">
+        <button id="btn-replay" class="btn primary big">Rejouer</button>
+        <button id="btn-end-leave" class="btn ghost">Quitter la salle</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Bibliothèque Socket.IO (servie automatiquement par le serveur) -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Carte et règles partagées avec le serveur -->
+  <script src="/shared/world.js"></script>
+  <!-- Notre code (modules JavaScript) -->
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
