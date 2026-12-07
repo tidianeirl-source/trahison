@@ -12,6 +12,7 @@ import { socket, request } from './net.js';
 import { $, toast, renderTaskList } from './ui.js';
 import { createRenderer } from './renderer.js';
 import { openMinigame, closeMinigame, isMinigameOpen } from './minigames.js';
+import { joystick, initJoystick, isTouchDevice } from './joystick.js';
 
 const World = window.World;
 const { RULES, MAP } = World;
@@ -27,6 +28,11 @@ let lastSentPos = { x: 0, y: 0 };
  * ------------------------------------------------------------------ */
 export function initGame() {
   renderer = createRenderer($('#game-canvas'));
+  initJoystick($('#game-canvas')); // déplacement au doigt sur téléphone
+  if (isTouchDevice()) document.body.classList.add('touch');
+
+  // Sur téléphone, la liste des tâches se replie d'un toucher sur son titre
+  $('#task-list-title').addEventListener('click', () => $('.hud-tasks').classList.toggle('collapsed'));
 
   // Clavier. On utilise e.code (position physique de la touche) pour les
   // déplacements : ZQSD sur un clavier AZERTY = WASD sur un clavier QWERTY.
@@ -88,11 +94,21 @@ function updateMovement(dt, time) {
   if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
   if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
 
+  // Clavier : direction "pleine vitesse"
   if (dx || dy) {
     const len = Math.hypot(dx, dy);
+    dx /= len;
+    dy /= len;
+  } else if (joystick.active) {
+    // Téléphone : la direction ET la vitesse viennent du joystick
+    dx = joystick.x;
+    dy = joystick.y;
+  }
+
+  if (dx || dy) {
     const step = RULES.PLAYER_SPEED * dt;
-    const nx = state.myPos.x + (dx / len) * step;
-    const ny = state.myPos.y + (dy / len) * step;
+    const nx = state.myPos.x + dx * step;
+    const ny = state.myPos.y + dy * step;
     // On teste X et Y séparément : ça permet de "glisser" le long des murs.
     if (World.isWalkable(nx, state.myPos.y)) state.myPos.x = nx;
     if (World.isWalkable(state.myPos.x, ny)) state.myPos.y = ny;

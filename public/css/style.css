@@ -274,3 +274,69 @@ input:disabled, select:disabled { opacity: .7; }
   background: #000d; border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px;
   max-width: 90vw; text-align: center;
 }
+
+/* =====================================================================
+   TÉLÉPHONES ET TABLETTES
+   La classe "touch" est ajoutée sur <body> par game.js quand l'écran
+   est tactile.
+   ===================================================================== */
+#game-canvas { touch-action: none; }          /* pas de défilement / zoom sur la carte */
+button, .action, input, select { touch-action: manipulation; } /* pas de zoom au double-toucher */
+body { -webkit-tap-highlight-color: transparent; }
+
+/* Joystick */
+.joystick-base {
+  position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px;
+  border-radius: 50%; background: #ffffff14; border: 2px solid #ffffff40;
+  pointer-events: none; z-index: 5;
+}
+.joystick-knob {
+  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%;
+  background: #ffffff66; border: 2px solid #fff; transform: translate(-50%, -50%);
+}
+
+/* Les raccourcis clavier ne servent à rien au doigt */
+body.touch kbd { display: none; }
+
+/* Liste des tâches repliable (toucher son titre) */
+.hud-tasks h3 { cursor: pointer; user-select: none; }
+.hud-tasks h3::after { content: ' ▾'; color: var(--muted); }
+.hud-tasks.collapsed h3::after { content: ' ▸'; }
+.hud-tasks.collapsed #task-list, .hud-tasks.collapsed #hud-room { display: none; }
+
+/* Petits écrans (téléphones) */
+@media (max-width: 700px), (max-height: 500px) {
+  .hud-top {
+    left: auto; right: 8px; top: 8px; transform: none; width: auto;
+    flex-direction: column; align-items: flex-end; gap: .35rem;
+  }
+  .progress-wrap, .hud-timer, .role-badge { padding: .3rem .55rem; font-size: .8rem; }
+  .progress { width: 110px; height: 10px; }
+  .hud-timer { font-size: .9rem; }
+  .hud-tasks { top: 8px; left: 8px; width: min(200px, 48vw); max-height: 40vh; padding: .5rem .7rem; font-size: .78rem; }
+  .hud-tasks h3 { font-size: .85rem; margin-bottom: .3rem; }
+  .hud-status { top: auto; bottom: 170px; width: 90vw; font-size: .85rem; text-align: center; }
+  .hud-actions {
+    right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
+    grid-template-columns: repeat(2, 76px); gap: .5rem;
+  }
+  .action { height: 76px; border-radius: 50%; font-size: .78rem; padding: 0; }
+  .action.hidden { display: none; }
+  .modal-card { padding: 1rem; }
+  .mg-grid button { height: 52px; }
+  .mg-dirt { width: 52px; height: 52px; }
+  .meeting-card { height: 96vh; width: 98vw; }
+  .meeting-header { padding: .6rem .8rem; }
+  .meeting-header h2 { font-size: 1.1rem; }
+  .meeting-timer strong { font-size: 1.5rem; }
+  #meeting-players { grid-template-columns: 1fr 1fr; }
+  .meeting-players { border-right: none; border-bottom: 1px solid var(--border); }
+  #chat-log { min-height: 140px; }
+  .logo { font-size: 2.4rem; }
+  .room-code { font-size: 1.9rem; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .join-row { flex-direction: column; }
+}
+/* Pas de menu "copier/partager" en appuyant longtemps (tâche "maintenir") */
+body.touch { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+body.touch input { -webkit-user-select: text; user-select: text; }

@@ -64,6 +64,8 @@ const GAMES = {
     btn.addEventListener('pointerdown', press);
     btn.addEventListener('pointerup', release);
     btn.addEventListener('pointerleave', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault()); // appui long sur téléphone
     return () => cancelAnimationFrame(raf);
   },
 

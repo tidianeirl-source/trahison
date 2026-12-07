@@ -79,4 +79,4 @@ Accueil ──créer/rejoindre──▶ Lobby ──lancer──▶ Rôle (4,5 s
 ## Limites connues
 
 - Les salles sont en mémoire : un redémarrage du serveur les efface ; un seul processus serveur.
-- Contrôles au clavier uniquement pour se déplacer.
+- Sur téléphone, le déplacement se fait au joystick tactile (`public/js/joystick.js`).

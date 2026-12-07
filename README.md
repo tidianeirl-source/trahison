@@ -39,6 +39,7 @@ trahison/
 │       ├── ui.js           ← affichage des écrans (lobby, rôle, tâches, fin)
 │       ├── game.js         ← boucle de jeu : clavier, déplacement, boutons d'action
 │       ├── renderer.js     ← dessin de la carte et des personnages
+│       ├── joystick.js     ← joystick tactile pour téléphones
 │       ├── minigames.js    ← les mini-jeux des tâches
 │       └── meeting.js      ← réunion : chat + vote
 │
@@ -142,7 +143,7 @@ $env:MIN_PLAYERS=3; npm start
 2. Vos amis connectés **au même Wi-Fi** ouvrent cette adresse.
 3. Si ça ne marche pas : Windows peut afficher une fenêtre « Pare-feu » au premier lancement → cochez **« Réseaux privés »** et autorisez. Vérifiez aussi que votre Wi-Fi est en profil « Privé ».
 
-> Remarque : le jeu se contrôle au clavier. Sur téléphone on peut participer aux réunions, mais pas encore se déplacer (voir « Idées d'améliorations »).
+> 📱 **Téléphones et tablettes** : le jeu est entièrement jouable au doigt. Posez le doigt n'importe où sur la carte : un joystick apparaît, glissez pour marcher (plus le doigt s'éloigne, plus on va vite). Les boutons ronds en bas à droite servent à agir. Touchez le titre « Vos tâches » pour replier la liste.
 
 ---
 
@@ -193,7 +194,9 @@ Points importants :
 | **Victoire innocents** | Toutes les tâches terminées **ou** tous les tueurs éliminés. |
 | **Victoire tueurs** | Autant de tueurs que d'innocents vivants (ils contrôlent le vote) **ou** fin du temps imparti. |
 
-**Commandes** : déplacement `Z Q S D` / `W A S D` / flèches · `E` utiliser · `R` signaler · `T` tuer · `U` réunion d'urgence · `Échap` fermer une tâche.
+**Commandes (ordinateur)** : déplacement `Z Q S D` / `W A S D` / flèches · `E` utiliser · `R` signaler · `T` tuer · `U` réunion d'urgence · `Échap` fermer une tâche.
+
+**Commandes (téléphone)** : doigt posé et glissé sur la carte = joystick · boutons ronds pour Utiliser / Signaler / Réunion / Tuer.
 
 ---
 
@@ -213,4 +216,4 @@ Le code est organisé pour être facile à étendre (voir `docs/ARCHITECTURE.md`
 - **Nouvelle tâche** : ajouter une ligne dans `TASKS` de `shared/world.js`.
 - **Nouveau mini-jeu** : ajouter une fonction dans `GAMES` de `public/js/minigames.js`.
 - **Nouvelle pièce** : ajouter un rectangle dans `ROOMS` et un couloir dans `CORRIDORS` (`shared/world.js`).
-- Contrôles tactiles (joystick) pour téléphone, sabotages, conduits d'aération, rôles spéciaux (shérif, médecin…), sons, chat vocal…
+- Sabotages, conduits d'aération, rôles spéciaux (shérif, médecin…), sons, chat vocal…
